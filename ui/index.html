@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+  <title>Void Browser</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header id="chrome" class="chrome glass-chrome">
+    <div class="titlebar">
+      <button id="brand" class="brand no-drag" data-action="home"><img src="/logo.svg" alt=""><span>VOID<span class="brand-point">.</span></span></button>
+      <div id="tabs" class="tabstrip no-drag"></div>
+      <div class="title-gap"></div>
+      <div id="window-controls" class="window-controls no-drag"></div>
+    </div>
+    <div class="toolbar" id="toolbar">
+      <div class="navigation" id="navigation"></div>
+      <form class="address" id="address-form">
+        <span id="site-status"></span><input id="address" spellcheck="false" autocomplete="off" type="text"><kbd id="address-hint">Ctrl L</kbd>
+        <span id="address-actions"></span>
+      </form>
+      <div class="toolbar-end" id="toolbar-end"></div>
+    </div>
+  </header>
+  <div class="workspace" id="workspace">
+    <aside id="rail" class="rail glass-side"></aside>
+    <aside id="vertical" class="vertical glass-side" hidden></aside>
+    <main id="canvas" class="canvas" tabindex="-1">
+      <div id="home" class="home glass-home">
+        <div class="home-inner">
+          <section class="hero" aria-labelledby="greeting">
+            <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="orb"></div><i class="star star-one"></i><i class="star star-two"></i><i class="star star-three"></i></div>
+            <div class="hero-content">
+              <div class="home-wordmark"><img src="/logo.svg" alt=""><span>VOID BROWSER</span></div>
+              <h1 id="greeting"></h1>
+              <p class="tagline">Beyond the ordinary.</p>
+              <form id="home-search" class="home-search">
+                <span id="home-search-icon"></span><input id="search" type="search" autocomplete="off" spellcheck="false"><button class="home-submit" id="home-submit" type="submit"></button>
+              </form>
+            </div>
+            <div class="home-clock"><time id="clock"></time><span id="date"></span></div>
+          </section>
+          <section class="quick">
+            <div class="section-title"><h2 id="quick-title"></h2><button class="quiet" data-action="shortcut-add" id="shortcut-add"></button></div>
+            <div id="quick-links" class="quick-links"></div>
+          </section>
+          <div class="overview">
+            <section id="recent" class="overview-card glass-widgets"></section>
+            <section id="weather" class="overview-card glass-widgets"></section>
+          </div>
+          <section id="widgets" class="widgets" hidden></section>
+          <footer class="home-footer" id="home-footer"></footer>
+        </div>
+      </div>
+      <div id="page-error" class="page-error" hidden></div>
+    </main>
+  </div>
+  <div id="findbar" class="findbar glass-panel" hidden></div>
+  <div id="overlay" class="overlay" hidden><div id="drawer" class="drawer glass-panel" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+  <div id="context" class="context glass-panel" role="menu" hidden></div>
+  <div id="toast" class="toast glass-toast" role="status" hidden></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

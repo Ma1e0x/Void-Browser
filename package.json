@@ -1,0 +1,34 @@
+{
+  "name": "void-browser",
+  "productName": "Void Browser",
+  "version": "0.3.0",
+  "description": "Void Browser — Beyond the ordinary.",
+  "author": "Void Browser contributors",
+  "private": true,
+  "type": "module",
+  "main": "build/main.cjs",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "electron:install": "install-electron",
+    "start": "node scripts/build.mjs && electron .",
+    "test": "node --test tests/*.test.mjs",
+    "smoke": "node scripts/build.mjs && electron . --void-smoke",
+    "dist": "node scripts/build.mjs && electron-builder --win nsis --x64 --publish never",
+    "release:bundle": "node scripts/make-release.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@ghostery/adblocker": "^2.14.0",
+    "electron": "45.7.0",
+    "electron-builder": "^26.0.0",
+    "esbuild": "^0.28.0"
+  },
+  "build": {
+    "appId": "app.voidbrowser.desktop",
+    "directories": {"output": "dist/0.3.0"},
+    "files": ["build/**", "ui/**", "assets/logo.svg", "assets/icon.ico", "assets/easylist.txt", "assets/easyprivacy.txt", "assets/update.json", "LICENSES.md", "package.json"],
+    "win": {"icon": "assets/icon.ico", "executableName": "VoidBrowser", "target": "nsis", "signAndEditExecutable": true},
+    "nsis": {"artifactName": "VoidBrowser-Setup.exe", "include":"scripts/installer.nsh", "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true, "installerIcon": "assets/icon.ico", "uninstallerIcon": "assets/icon.ico", "installerHeaderIcon": "assets/icon.ico", "installerSidebar": "assets/install.bmp", "uninstallerSidebar": "assets/install.bmp"}
+  }
+}

@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+.cache/
+*.voidrelease
+website/Void-Browser/.void-data/*.sqlite*
+website/Void-Browser/site-host.php
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
