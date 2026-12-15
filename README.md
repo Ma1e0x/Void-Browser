@@ -4,6 +4,8 @@
 
 Void Browser 0.3.0 to przeglądarka desktopowa Windows x64 z Chromium, polskim i angielskim interfejsem, konfigurowalną stroną nowej karty oraz oddzielnymi profilami przeglądania.
 
+**Projekt powstał z pomocą AI.** Ma1e0x wyznacza kierunek projektu i testuje wydania. OpenAI Codex (ChatGPT) wygenerował znaczną część kodu, interfejsu i dokumentacji.
+
 ## Instalacja
 
 1. Pobierz instalator ze [strony Void Browser](https://bened.pl/Void-Browser/) lub uruchom VoidBrowser-Setup.exe z katalogu dist/0.3.0.
