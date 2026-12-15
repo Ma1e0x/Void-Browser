@@ -4,7 +4,7 @@
 
 Void Browser 0.3.0 to przeglądarka desktopowa Windows x64 z Chromium, polskim i angielskim interfejsem, konfigurowalną stroną nowej karty oraz oddzielnymi profilami przeglądania.
 
-**Projekt powstał z pomocą AI.** Ma1e0x wyznacza kierunek projektu i testuje wydania. OpenAI Codex (ChatGPT) wygenerował znaczną część kodu, interfejsu i dokumentacji.
+**Projekt powstał z pomocą AI.** Naku wyznacza kierunek projektu i testuje wydania. OpenAI Codex (ChatGPT) wygenerował znaczną część kodu, interfejsu i dokumentacji.
 
 ## Instalacja
 
