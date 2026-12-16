@@ -1,5 +1,11 @@
 # Zmiany
 
+## 0.4.0
+
+- Pierwsza wersja Void Browser na Androida 9+ z kartami, wyszukiwaniem, Void Account i obsługą odtwarzania pełnoekranowego.
+- Przekazywanie kart między PC i telefonem na tym samym koncie oraz wznawianie zwykłych materiałów YouTube od przesłanej sekundy.
+- Oddzielny kanał aktualizacji APK na bened.pl. Po weryfikacji pakietu instalację prowadzi system Android.
+
 ## 0.3.0
 
 - Publiczna strona Void Browser pod adresem bened.pl/Void-Browser z instalatorem, opisem i podglądem przeglądarki.

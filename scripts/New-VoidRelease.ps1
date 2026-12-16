@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory)] [ValidatePattern('^\d{1,5}\.\d{1,5}\.\d{1,5}$')] [string] $Version,
     [switch] $Publish,
-    [string] $Site = 'Z:\Void-Browser'
+    [string] $Site = 'Z:\Void-Browser',
+    [switch] $Android
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
@@ -23,7 +24,18 @@ try {
     $bundle = Join-Path $distribution ('VoidBrowser-' + $Version + '.voidrelease')
     node scripts/make-release.mjs $Version $installer.FullName $bundle
     if ($LASTEXITCODE -ne 0) { throw 'Release signing failed.' }
-    if ($Publish) { & (Join-Path $PSScriptRoot 'publish-zimaos.ps1') -Site $Site -Bundle $bundle }
+    if ($Android) {
+        & (Join-Path $PSScriptRoot 'Build-Android.ps1')
+        node scripts/make-release.mjs --android
+        if ($LASTEXITCODE -ne 0) { throw 'Android release signing failed.' }
+    }
+    if ($Publish) {
+        & (Join-Path $PSScriptRoot 'publish-zimaos.ps1') -Site $Site -Bundle $bundle -UpdateSite
+        if ($Android) {
+            $mobile = Join-Path $distribution ('VoidBrowser-Android-' + $Version + '.voidrelease')
+            & (Join-Path $PSScriptRoot 'publish-zimaos.ps1') -Site $Site -Bundle $mobile
+        }
+    }
 } finally {
     Pop-Location
 }

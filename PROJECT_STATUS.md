@@ -1,17 +1,25 @@
 # Stan projektu
 
-**Void Browser 0.3.0** · Windows x64 · Electron 45.7.0 · Chromium 156.0.8078.129
+**Void Browser 0.4.0** · Windows x64 i Android 9+ · Electron 45.7.0 na Windows
 
 ## Artefakty
 
 - [Publiczna strona pobierania](https://bened.pl/Void-Browser/)
-- [Instalator NSIS 0.3.0](dist/0.3.0/VoidBrowser-Setup.exe)
-- [Aplikacja 0.3.0 w katalogu win-unpacked](dist/0.3.0/win-unpacked/VoidBrowser.exe)
+- [Instalator NSIS 0.4.0](dist/0.4.0/VoidBrowser-Setup.exe)
+- [Aplikacja 0.4.0 w katalogu win-unpacked](dist/0.4.0/win-unpacked/VoidBrowser.exe)
+- [Podpisany APK 0.4.0](dist/0.4.0/VoidBrowser-Android.apk)
 - [Instrukcja publikowania](website/DEPLOY.md)
 - [Logo SVG](dist/branding/logo.svg), [logo PNG](dist/branding/logo.png) oraz [ikona ICO](dist/branding/icon.ico)
 - [Instrukcja budowania i konfiguracja kanału aktualizacji](BUILD.md)
 
 Instalator i aplikacja nie mają podpisu Authenticode. Kanał przyjmuje wyłącznie manifesty zweryfikowane przypiętym kluczem Ed25519. Aplikacja sprawdza pełny skrót instalatora przed uruchomieniem aktualizacji.
+
+## Wersja 0.4.0
+
+- Jedno Void Account łączy skrzynki kart Windows i Androida. Odbiorca otwiera wybraną kartę. Wspierane linki YouTube zachowują pełną sekundę odtwarzania materiału na żądanie.
+- Podpis APK sprawdzono przy budowaniu. Do testu interfejsu i instalacji aktualizacji na telefonie potrzebne jest urządzenie lub emulator z Androidem.
+- Android sprawdza wydanie na bened.pl i weryfikuje sumę pliku oraz certyfikat podpisujący. Użytkownik potwierdza instalację w Androidzie.
+- Przeszło 7 testów jednostkowych i 15 scenariuszy spakowanego EXE. Test PHP sprawdził wymianę kart w obu kierunkach, sekundę YouTube, rozdzielenie kont, potwierdzanie odbioru oraz osobne manifesty i pobieranie EXE i APK. [Raport Windows](dist/0.4.0/smoke-packaged.json)
 
 ## Weryfikacja 0.3.0
 

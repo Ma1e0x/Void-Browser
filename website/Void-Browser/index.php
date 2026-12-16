@@ -70,6 +70,9 @@ $release = $file['manifest']['release'] ?? null;
 if ($file) fclose($file['stream']);
 $download = $release ? ('release.php?download=' . rawurlencode($release['version'])) : null;
 $version = $release ? $release['version'] : null;
+$androidFile = void_find_release(null, true);
+$android = $androidFile['manifest']['release'] ?? null;
+if ($androidFile) fclose($androidFile['stream']);
 ?>
 <!doctype html>
 <html lang="pl">
@@ -102,6 +105,10 @@ $version = $release ? $release['version'] : null;
         <details class="checksum"><summary>Sprawdź SHA-256 instalatora</summary><code><?= h($release['sha256']) ?></code></details>
       <?php else: ?>
         <p class="pending" role="status">Instalator pojawi się tutaj po opublikowaniu wydania.</p>
+      <?php endif ?>
+      <?php if ($android): ?>
+        <p class="release-info"><a class="small-button" href="android-release.php?download=<?= h(rawurlencode($android['version'])) ?>">Pobierz na Androida ↓</a> <span>·</span> <?= h($android['version']) ?> · Android 9+</p>
+        <p class="release-info">Void Account przenosi karty między telefonem i PC, także z momentem odtwarzania YouTube.</p>
       <?php endif ?>
     </div>
     <figure class="hero-visual">

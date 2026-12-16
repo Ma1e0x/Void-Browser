@@ -2,6 +2,8 @@
 
 ## Publikacja nowej wersji
 
+Wspólne wydanie z Androidem buduje i publikuje polecenie .\scripts\New-VoidRelease.ps1 -Version 0.4.1 -Android -Publish. Przy budowaniu Androida potrzebne są Android SDK i JDK opisane w [android/README.md](../android/README.md). Podpisana paczka VoidBrowser-Android-WERSJA.voidrelease ma osobny manifest android-release.php.
+
 Najkrótsza ścieżka z katalogu projektu to poniższe polecenie. Wstaw numer nowej wersji. Skrypt buduje EXE, podpisuje paczkę i kopiuje jeden plik na udział ZimaOS.
 
 ~~~powershell

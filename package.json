@@ -1,7 +1,7 @@
 {
   "name": "void-browser",
   "productName": "Void Browser",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Void Browser — Beyond the ordinary.",
   "author": "Void Browser contributors",
   "private": true,
@@ -26,7 +26,7 @@
   },
   "build": {
     "appId": "app.voidbrowser.desktop",
-    "directories": {"output": "dist/0.3.0"},
+    "directories": {"output": "dist/0.4.0"},
     "files": ["build/**", "ui/**", "assets/logo.svg", "assets/icon.ico", "assets/easylist.txt", "assets/easyprivacy.txt", "assets/update.json", "LICENSES.md", "package.json"],
     "win": {"icon": "assets/icon.ico", "executableName": "VoidBrowser", "target": "nsis", "signAndEditExecutable": true},
     "nsis": {"artifactName": "VoidBrowser-Setup.exe", "include":"scripts/installer.nsh", "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true, "installerIcon": "assets/icon.ico", "uninstallerIcon": "assets/icon.ico", "installerHeaderIcon": "assets/icon.ico", "installerSidebar": "assets/install.bmp", "uninstallerSidebar": "assets/install.bmp"}

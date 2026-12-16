@@ -9,7 +9,8 @@ import { tmpdir } from 'node:os';
 import { cleanSettings, defaults, inRange, navigation, presets, readJSON, safeText, setting, theme, webURL, writeJSON } from './model';
 import { Shield, applyNight, batteryStatus, cities, forecast, gpuUsage, resources } from './services';
 import { checkUpdate, downloadUpdate, installPreparedUpdate, updateStatus } from './updates';
-import { accountSignIn, accountSignOut, accountStatus } from './account';
+import { accountSignIn, accountSignOut, accountStatus, accountTabs } from './account';
+import { isYoutubeVideo, youtubeResume } from './tab-handoff';
 import { inspectExtension } from './extensions';
 import type { BrowserSource, MigrationData } from './migration';
 import { containsPath, detectBrowsers, inspectProfile, MAX_HISTORY, mergeMigration } from './migration';
@@ -913,6 +914,34 @@ async function request(owner: Workspace, action: string, value: any) {
     case 'account-status': return owner.privateMode?{signedIn:false,error:'private'}:accountStatus(owner.id);
     case 'account-auth': return owner.privateMode?{signedIn:false,error:'private'}:accountSignIn(owner.id,value?.action,value);
     case 'account-logout': return owner.privateMode?{signedIn:false,error:'private'}:accountSignOut(owner.id);
+    case 'tabs-list':
+      return owner.privateMode?{error:'private'}:accountTabs(owner.id,'tabs-list');
+    case 'tabs-send': {
+      if (owner.privateMode) return {error:'private'};
+      const current=webURL(wc?.getURL());
+      if (!current) return {error:'invalid_tab'};
+      let seconds=null;
+      if (isYoutubeVideo(current.href)) {
+        const time=await wc.executeJavaScriptInIsolatedWorld(151,[{
+          code:"(()=>{const video=document.querySelector('video.html5-main-video')||document.querySelector('video');return video&&video.readyState>0&&Number.isFinite(video.duration)?Math.floor(video.currentTime):null;})()"
+        }]).catch(()=>null);
+        if (wc.isDestroyed() || wc.getURL()!==current.href || owner.contents!==wc) return {error:'invalid_tab'};
+        if (Number.isInteger(time)&&time>=0&&time<=604800) seconds=time;
+      }
+      const title=Array.from(safeText(tab?.title,140)).slice(0,49).join('');
+      const sent=await accountTabs(owner.id,'tabs-send',{url:current.href,title,seconds});
+      return {...sent,seconds};
+    }
+    case 'tabs-open': {
+      if (owner.privateMode || typeof value!=='string' || !/^[a-f0-9]{32}$/.test(value)) return {error:'invalid_tab'};
+      const result=await accountTabs(owner.id,'tabs-list');
+      const incoming=result.tabs?.find(item=>item.id===value);
+      const address=youtubeResume(incoming?.url,incoming?.seconds);
+      if (!address) return {error:result.error||'invalid_tab'};
+      if (!owner.open(address)) return {error:'tab_limit'};
+      await accountTabs(owner.id,'tabs-ack',{id:value});
+      return {ok:true};
+    }
     case 'update-status': return updateStatus();
     case 'update-check': return checkUpdate();
     case 'update-install': {

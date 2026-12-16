@@ -12,3 +12,4 @@ website/Void-Browser/site-host.php
 *.key
 *.pfx
 *.p12
+*.apk

@@ -13,13 +13,13 @@ const empty=(error:string)=>({signedIn:false,error});
 const secureStorage=async()=>await safeStorage.isAsyncEncryptionAvailable() &&
   !(process.platform==='linux' && safeStorage.getSelectedStorageBackend?.()==='basic_text');
 
-async function request(action:string,{token,body}: {token?:string;body?:{username:string;password:string}}={}) {
+async function request(action:string,{token,body}: {token?:string;body?:Record<string,unknown>}={}) {
   const headers:Record<string,string>={Accept:'application/json'};
   if (token) headers.Authorization='Bearer '+token;
   if (body) headers['Content-Type']='application/json';
   try {
     const url=new URL(endpoint);url.searchParams.set('action',action);
-    const reply=await net.fetch(url.href,{method:action==='me'?'GET':'POST',headers,body:body?JSON.stringify(body):undefined,
+    const reply=await net.fetch(url.href,{method:['me','tabs-list'].includes(action)?'GET':'POST',headers,body:body?JSON.stringify(body):undefined,
       redirect:'error',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(10000)});
     if (!reply.body) return {error:'service_unavailable',status:reply.status};
     const reader=reply.body.getReader(), chunks=[];
@@ -28,15 +28,23 @@ async function request(action:string,{token,body}: {token?:string;body?:{usernam
       const {done,value}=await reader.read();
       if (done) break;
       bytes+=value.length;
-      if (bytes>8192) {await reader.cancel();return {error:'service_unavailable',status:reply.status};}
+      if (bytes>(action==='tabs-list'?48_000:8192)) {await reader.cancel();return {error:'service_unavailable',status:reply.status};}
       chunks.push(value);
     }
     const data=JSON.parse(Buffer.concat(chunks).toString('utf8'));
     if (!reply.ok) return {error:typeof data?.error==='string'?data.error:'service_unavailable',status:reply.status};
+    if (action.startsWith('tabs-')) return {tabs:Array.isArray(data.tabs)?data.tabs:undefined,ok:data.ok===true,status:reply.status};
     if (action==='logout') return {status:reply.status};
     if (!usernamePattern.test(data?.account?.username||'')) return {error:'service_unavailable',status:reply.status};
     return {account:data.account,token:typeof data.token==='string'&&tokenPattern.test(data.token)?data.token:undefined,status:reply.status};
   } catch {return {error:'service_unavailable',status:0};}
+}
+export async function accountTabs(profile:string,action:'tabs-list'|'tabs-send'|'tabs-ack',body?:Record<string,unknown>) {
+  const token=await getToken(profile);
+  if (!token) return {error:'not_signed_in'};
+  const reply=await request(action,{token,body});
+  if (reply.status===401 && memory.get(profile)===token) await forget(profile);
+  return {error:reply.error,tabs:reply.tabs,ok:reply.ok};
 }
 async function store(profile:string,token:string) {
   memory.set(profile,token);

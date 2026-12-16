@@ -3,11 +3,12 @@ declare(strict_types=1);
 require __DIR__ . '/release-store.php';
 header('X-Content-Type-Options: nosniff');
 $download = $_GET['download'] ?? null;
+$android = $androidRelease ?? false;
 if (!in_array($_SERVER['REQUEST_METHOD'], ['GET','HEAD'], true) || ($download !== null && !is_string($download))) {
     http_response_code(405);
     exit;
 }
-$file = void_find_release($download);
+$file = void_find_release($download,$android);
 if (!$file) {
     header('Cache-Control: no-store');
     header('Content-Type: application/json; charset=utf-8');
@@ -42,8 +43,9 @@ if ($range !== '') {
 $remaining = $end - $start + 1;
 header('Cache-Control: public, max-age=3600, no-transform');
 header('Accept-Ranges: bytes');
-header('Content-Type: application/octet-stream');
-header('Content-Disposition: attachment; filename="VoidBrowser-' . $release['version'] . '-Setup.exe"');
+header('Content-Type: ' . ($android ? 'application/vnd.android.package-archive' : 'application/octet-stream'));
+$name = 'VoidBrowser-' . $release['version'] . ($android ? '-Android.apk' : '-Setup.exe');
+header('Content-Disposition: attachment; filename="' . $name . '"');
 header('Content-Length: ' . $remaining);
 if ($_SERVER['REQUEST_METHOD'] !== 'HEAD') {
     fseek($file['stream'], $file['offset'] + $start);

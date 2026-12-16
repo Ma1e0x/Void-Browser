@@ -95,6 +95,14 @@ function openPanel(name,section) {
       if (ctx.panel==='account'&&ctx.accountVisit===visit) {ctx.account=value||{signedIn:false,error:'service_unavailable'};drawPanel({preserve:true});}
     });
   }
+  if (name==='handoff') {
+    ctx.handoff=null;
+    const visit=Symbol();
+    ctx.handoffVisit=visit;
+    void call('tabs-list').then(value=>{
+      if (ctx.panel==='handoff'&&ctx.handoffVisit===visit) {ctx.handoff=value||{error:'service_unavailable'};drawPanel();}
+    });
+  }
   if (name==='settings'&&section==='updates') void call('update-status').then(value=>{if(ctx.panel==='settings'&&ctx.section==='updates'){ctx.update=value;drawPanel();}});
   $('overlay').hidden=false;
   refreshOverlay();
@@ -207,6 +215,7 @@ function drawChrome() {
   update('toolbar-end',action('shield',shieldLabel,'shield','',s.shield?'icon-button active':'icon-button')+
     action('vertical-tabs',t('Przełącz pionowe karty','Toggle vertical tabs'),'columns','',s.vertical?'icon-button active':'icon-button')+
     '<i class="divider"></i>'+action('look',t('Szybka konfiguracja','Quick setup'),'sliders','',ctx.panel==='look'?'icon-button active':'icon-button')+
+    (!state.privateMode?action('handoff',t('Karty między urządzeniami','Tabs across devices'),'phone'):'')+
     action('profile',t('Profile','Profiles'),state.privateMode?'private':'user')+action('main-menu',t('Menu','Menu'),'menu'));
   $('rail').hidden=!s.sidebar;
   const rail=(name,label,ic,isActive)=>action(name,label,ic,'',isActive?'icon-button active':'icon-button');
@@ -352,7 +361,7 @@ async function fire(event,button) {
   const data=button.dataset;
   if (!name) return;
   if (!['main-menu','shortcut-menu'].includes(name)) closeMenu();
-  if (['catalog','gaming','studio','bookmarks','history','downloads','settings','profile','shield','city','site-info','welcome','look','migration','account'].includes(name)) {openPanel(name);return;}
+  if (['catalog','gaming','studio','bookmarks','history','downloads','settings','profile','shield','city','site-info','welcome','look','migration','account','handoff'].includes(name)) {openPanel(name);return;}
   if (['back','forward','reload','reopen','private','print'].includes(name)) {await call(name);return;}
   if (['close','select'].includes(name)) {await call(name,id);return;}
   if (['pin','sleep','sleep-allow'].includes(name)) {const ok=await call(name,{id});if(ok===false)notice(t('Nie można teraz uśpić tej karty','This tab cannot sleep right now'));return;}

@@ -281,6 +281,7 @@ function accountPanel(ctx) {
   const website=textButton('open-tab',t('Otwórz stronę Void Account','Open the Void Account website'),'external',attr('url','https://bened.pl/Void-Browser/#account'),'quiet');
   if (!account) return message(t('Sprawdzanie sesji…','Checking session…'));
   if (account.signedIn) return '<div class="stack compact"><h3>'+t('Zalogowano jako','Signed in as')+' '+esc(account.username)+'</h3><div class="flow">'+
+    textButton('handoff',t('Karty między urządzeniami','Tabs across devices'),'phone')+
     textButton('account-logout',t('Wyloguj','Sign out'),'user')+website+'</div></div>';
   const errors={invalid_credentials:t('Nieprawidłowy login lub hasło.','The username or password is incorrect.'),
     invalid_registration:t('Login od 3 do 30 znaków oraz hasło od 12 do 72 bajtów.','Use a username of 3 to 30 characters and a password of 12 to 72 bytes.'),
@@ -296,6 +297,20 @@ function accountPanel(ctx) {
     (signUp?' minlength="12"':'')+' maxlength="72" required></label><div class="flow"><button class="primary" type="submit">'+
     t(signUp?'Utwórz Void Account':'Zaloguj się',signUp?'Create Void Account':'Sign in')+'</button>'+website+'</div></form></div>';
 }
+const playbackLabel=seconds=>String(Math.floor(seconds/60))+':'+String(seconds%60).padStart(2,'0');
+function handoffPanel(ctx) {
+  const {handoff,textButton}=ctx;
+  if (!handoff) return message(t('Pobieranie kart…','Loading tabs…'));
+  if (handoff.error==='not_signed_in') return message(t('Zaloguj się do tego samego Void Account na obu urządzeniach.','Sign in to the same Void Account on both devices.'))+
+    textButton('account','Void Account','user','','primary');
+  if (handoff.error) return message(t('Nie udało się odczytać kart.','Could not load tabs.'))+
+    textButton('handoff',t('Spróbuj ponownie','Try again'),'rerun');
+  const result=(handoff.tabs||[]).map(item=>'<div class="list-row">'+
+    textButton('handoff-open',String(item.title||item.url).slice(0,95)+(Number.isInteger(item.seconds)?' · '+playbackLabel(item.seconds):''),'external',attr('id',item.id),'quiet')+'</div>').join('');
+  return '<div class="stack"><div class="flow">'+textButton('handoff-send',t('Wyślij aktywną kartę na Androida','Send active tab to Android'),'phone',ctx.tab()?.url?'':'disabled','primary')+
+    textButton('handoff',t('Odśwież','Refresh'),'rerun')+'</div><h3>'+t('Odebrane z Androida','Received from Android')+'</h3>'+
+    (result||message(t('Nie ma nowych kart.','No new tabs.')))+'</div>';
+}
 export function renderPanel(ctx) {
   const {state,textButton,here}=ctx;
   const s=state.settings;
@@ -304,6 +319,7 @@ export function renderPanel(ctx) {
     case 'look': return drawerHeader(ctx,t('Szybka konfiguracja','Quick setup'),'sliders')+lookPanel(ctx);
     case 'migration': return drawerHeader(ctx,t('Przenieś dane przeglądania','Bring your browsing data'),'downloads')+importPanel(ctx);
     case 'account': return drawerHeader(ctx,'Void Account','user')+accountPanel(ctx);
+    case 'handoff': return drawerHeader(ctx,t('Karty między urządzeniami','Tabs across devices'),'phone')+handoffPanel(ctx);
     case 'studio': return drawerHeader(ctx,'Void Studio','studio')+studio(ctx);
     case 'catalog': return drawerHeader(ctx,'Void Widgets','grid')+catalog(ctx);
     case 'gaming': return drawerHeader(ctx,'Gaming Hub','game')+performance(ctx)+'<h3>'+t('Zasoby','Resources')+'</h3>'+metrics(ctx)+
@@ -486,6 +502,22 @@ export async function panelAction(ctx,name,data) {
       return;
     }
     case 'account-logout': ctx.account=await call('account-logout')||{signedIn:false};drawPanel();return;
+    case 'handoff-send': {
+      if (ctx.handoffBusy) return;
+      ctx.handoffBusy=true;
+      const result=await call('tabs-send');
+      ctx.handoffBusy=false;
+      if (result?.ok) notice(t('Karta wysłana na Androida','Tab sent to Android')+(Number.isInteger(result.seconds)?' · '+playbackLabel(result.seconds):''));
+      else if (result?.error==='not_signed_in') openPanel('account');
+      else notice(t('Nie udało się wysłać karty.','Could not send this tab.'));
+      return;
+    }
+    case 'handoff-open': {
+      const result=await call('tabs-open',data.id);
+      if (result?.ok) closePanel();
+      else notice(t('Nie udało się otworzyć odebranej karty.','Could not open this tab.'));
+      return;
+    }
     case 'update-check': {
       if (ctx.updateBusy) return;
       ctx.updateBusy=true;

@@ -12,6 +12,8 @@ const publicJSON=join(root,'website','Void-Browser','release-key.json');
 const privateFile=resolve(process.env.VOID_SIGNING_KEY_FILE||join(root,'.cache','void-signing','release-key.pem'));
 const versionSyntax=/^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
 const args=process.argv.slice(2);
+const android=args[0]==='--android';
+if (android) args.shift();
 const generate=args[0]==='--init';
 const current=JSON.parse(await readFile(configured,'utf8'));
 
@@ -29,18 +31,18 @@ if (generate) {
   const project=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
   const version=args[0]||project.version;
   if (!versionSyntax.test(version)) throw new Error('Expected a major.minor.patch version.');
-  const installer=resolve(args[1]||join(root,project.build.directories.output,'VoidBrowser-Setup.exe'));
-  const output=resolve(args[2]||join(dirname(installer),'VoidBrowser-'+version+'.voidrelease'));
+  const installer=resolve(args[1]||join(root,project.build.directories.output,android?'VoidBrowser-Android.apk':'VoidBrowser-Setup.exe'));
+  const output=resolve(args[2]||join(dirname(installer),(android?'VoidBrowser-Android-':'VoidBrowser-')+version+'.voidrelease'));
   if (!output.endsWith('.voidrelease')||installer===output) throw new Error('The output must be a .voidrelease file.');
   const key=createPrivateKey(await readFile(privateFile));
   if (key.asymmetricKeyType!=='ed25519'||createPublicKey(key).export({format:'pem',type:'spki'})!==current.publicKey) {
     throw new Error('The selected private key does not match the application release key.');
   }
   const before=await stat(installer);
-  if (!before.isFile()||before.size<10000||before.size>320*1024*1024) throw new Error('Unexpected installer size.');
+  if (!before.isFile()||before.size<10000||before.size>(android?32:320)*1024*1024) throw new Error('Unexpected installer size.');
   const sha=createHash('sha256');
   for await (const chunk of createReadStream(installer)) sha.update(chunk);
-  const release={version,url:manifest+'?download='+version,sha256:sha.digest('hex'),bytes:before.size};
+  const release={version,url:(android?new URL('android-release.php',manifest).href:manifest)+'?download='+version,sha256:sha.digest('hex'),bytes:before.size};
   const signature=sign(null,Buffer.from(JSON.stringify(Object.values(release))),key).toString('base64');
   const header=Buffer.from(JSON.stringify({release,signature}));
   const frame=Buffer.alloc(12);

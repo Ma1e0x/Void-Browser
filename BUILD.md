@@ -19,11 +19,13 @@ Esbuild kompiluje TypeScript. NSIS tworzy instalator użytkownika x64 z własną
 Aby przetestować spakowaną aplikację, uruchom ją z argumentem --void-smoke oraz argumentem --void-smoke-output wskazującym pełną ścieżkę raportu. Test uruchamia lokalny serwer HTTP i używa osobnego katalogu profilu w folderze tymczasowym.
 
 ~~~powershell
-node scripts/smoke-runner.mjs dist/0.3.0/win-unpacked/VoidBrowser.exe dist/0.3.0/smoke-packaged.json
+node scripts/smoke-runner.mjs dist/0.4.0/win-unpacked/VoidBrowser.exe dist/0.4.0/smoke-packaged.json
 ~~~
 
 Dodaj argument --void-live, aby sprawdzić publiczny materiał YouTube oraz prognozę Open-Meteo. Skrypt scripts/test-installer.ps1 testuje instalację i odinstalowanie w osobnym katalogu. Zatrzymuje się przed modyfikacją, gdy wykryje istniejącą instalację lub skróty.
 
 ## Aktualizacje
 
-Kanał 0.3.0 jest przypięty do strony wydania w bened.pl i publicznego klucza Ed25519. Przejdź do [instrukcji wydawania](website/DEPLOY.md), aby zbudować, podpisać i opublikować następną wersję.
+Kanały wydań korzystają ze strony bened.pl i podpisanych manifestów Ed25519. Przejdź do [instrukcji wydawania](website/DEPLOY.md), aby zbudować, podpisać i opublikować następną wersję.
+
+[Budowanie Android APK](android/README.md)

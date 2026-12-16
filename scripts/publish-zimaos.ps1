@@ -15,7 +15,7 @@ $sitePath = (Resolve-Path -LiteralPath $Site).Path
 if ((Split-Path -Leaf $sitePath) -ne 'Void-Browser') { throw 'Select the dedicated Void-Browser folder.' }
 $source = Join-Path $root 'website\Void-Browser'
 $file = Get-Item -LiteralPath $Bundle
-if ($file.Name -notmatch '^VoidBrowser-\d{1,5}\.\d{1,5}\.\d{1,5}\.voidrelease$') { throw 'Expected a signed release bundle.' }
+if ($file.Name -notmatch '^VoidBrowser-(Android-)?\d{1,5}\.\d{1,5}\.\d{1,5}\.voidrelease$') { throw 'Expected a signed release bundle.' }
 $expected = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
 $releases = Join-Path $sitePath 'releases'
 [IO.Directory]::CreateDirectory($releases) | Out-Null
@@ -39,7 +39,7 @@ if ($UpdateSite) {
         'releases\index.php', '.htaccess', 'style.css', 'logo.svg', 'void-home.png', 'release-key.json',
         'site-host.example.php',
         $(if (Test-Path -LiteralPath (Join-Path $source 'site-host.php')) { 'site-host.php' }),
-        'release-store.php', 'account-store.php', 'release.php', 'account-api.php', 'index.php'
+        'release-store.php', 'account-store.php', 'tab-store.php', 'release.php', 'android-release.php', 'account-api.php', 'index.php'
     )
     foreach ($relative in $paths) {
         if (-not $relative) { continue }
