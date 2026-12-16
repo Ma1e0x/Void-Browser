@@ -80,54 +80,58 @@ if ($androidFile) fclose($androidFile['stream']);
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#08080c">
-  <meta name="description" content="Pobierz Void Browser dla Windows. Spersonalizuj interfejs, zablokuj trackery i korzystaj z Void Account.">
+  <meta name="description" content="Pobierz Void Browser na Windows i Androida. Dostosuj interfejs i przesyłaj karty między urządzeniami z Void Account.">
   <title>Void Browser — Beyond the ordinary.</title>
   <link rel="icon" href="logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="site-header">
   <nav class="wrap navigation" aria-label="Nawigacja główna">
-    <a class="wordmark" href="./" aria-label="Void Browser"><img src="logo.svg" alt="" width="31" height="31"><span>VOID<span class="accent">.</span></span></a>
+    <a class="wordmark" href="./"><img src="logo.svg" alt="" width="34" height="34">Void Browser</a>
     <div class="nav-links"><a href="#features">Funkcje</a><a href="#account"><?= $account ? h($account['username']) : 'Void Account' ?></a></div>
-    <a class="small-button" href="#download">Pobierz <span aria-hidden="true">↓</span></a>
+    <a class="small-button" href="#download">Pobierz <span aria-hidden="true">↘</span></a>
   </nav>
 </header>
 <main>
   <section class="hero wrap" id="download" aria-labelledby="headline">
     <div class="hero-copy">
-      <div class="product"><img src="logo.svg" width="21" height="21" alt=""> VOID BROWSER</div>
-      <h1 id="headline">Beyond the<br class="headline-break"> ordinary<span class="accent">.</span></h1>
-      <p class="lede">Przeglądarka Chromium z własnym stylem. Ustaw wygląd, wybierz widżety i skup się na tym, po co wchodzisz do sieci.</p>
-      <?php if ($download): ?>
-        <a class="download-button" href="<?= h($download) ?>"><span class="download-icon" aria-hidden="true">↓</span><span>Pobierz Void Browser<small>Windows x64 · Instalator EXE</small></span></a>
-        <p class="release-info">Wersja <?= h($version) ?> <span>·</span> <?= h(number_format($release['bytes'] / 1048576, 0, ',', ' ')) ?> MB</p>
-        <details class="checksum"><summary>Sprawdź SHA-256 instalatora</summary><code><?= h($release['sha256']) ?></code></details>
+      <h1 id="headline">Beyond the<br><em>ordinary.</em></h1>
+      <p class="lede">Przeglądarka, którą ustawisz po swojemu. Zacznij na komputerze i otwórz tę samą kartę na telefonie.</p>
+      <div class="downloads">
+        <?php if ($download): ?>
+          <a class="download-button primary" href="<?= h($download) ?>" aria-label="Pobierz Void Browser na Windows"><span><strong>Windows</strong><small>EXE · x64 · <?= h($version) ?></small></span><span class="arrow" aria-hidden="true">↘</span></a>
+        <?php endif ?>
+        <?php if ($android): ?>
+          <a class="download-button" href="android-release.php?download=<?= h(rawurlencode($android['version'])) ?>" aria-label="Pobierz Void Browser na Androida"><span><strong>Android</strong><small>APK · Android 9+ · <?= h($android['version']) ?></small></span><span class="arrow" aria-hidden="true">↘</span></a>
+        <?php endif ?>
+      </div>
+      <?php if ($download || $android): ?>
+        <details class="checksum"><summary>Sumy kontrolne SHA-256</summary>
+          <?php if ($download): ?><p>Windows <code><?= h($release['sha256']) ?></code></p><?php endif ?>
+          <?php if ($android): ?><p>Android <code><?= h($android['sha256']) ?></code></p><?php endif ?>
+        </details>
       <?php else: ?>
         <p class="pending" role="status">Instalator pojawi się tutaj po opublikowaniu wydania.</p>
       <?php endif ?>
-      <?php if ($android): ?>
-        <p class="release-info"><a class="small-button" href="android-release.php?download=<?= h(rawurlencode($android['version'])) ?>">Pobierz na Androida ↓</a> <span>·</span> <?= h($android['version']) ?> · Android 9+</p>
-        <p class="release-info">Void Account przenosi karty między telefonem i PC, także z momentem odtwarzania YouTube.</p>
-      <?php endif ?>
     </div>
     <figure class="hero-visual">
-      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="planet"></div>
+      <div class="portal" aria-hidden="true"><div class="orbit"></div></div>
       <div class="browser-preview"><img src="void-home.png" alt="Interfejs Void Browser z nową kartą, fioletowym motywem i szybkimi skrótami" width="1440" height="940" fetchpriority="high"></div>
     </figure>
   </section>
   <section class="features wrap" id="features" aria-labelledby="features-title">
-    <h2 id="features-title">Twój sposób przeglądania<span class="accent">.</span></h2>
+    <h2 id="features-title">Dostosuj Void do siebie<span class="accent">.</span></h2>
     <div class="feature-grid">
       <article><span aria-hidden="true">✦</span><h3>Void Studio</h3><p>Akcent, rozmycie, pionowe karty i własna tapeta. Zobacz zmiany, zanim zapiszesz motyw.</p></article>
       <article><span aria-hidden="true">◇</span><h3>Void Shield</h3><p>Wbudowane filtrowanie reklam i trackerów z listami EasyList oraz EasyPrivacy.</p></article>
-      <article><span aria-hidden="true">⚡</span><h3>Gaming Hub</h3><p>Tryb gamingowy ogranicza animacje i aktywność widżetów. Przywracaj uśpione karty, kiedy ich potrzebujesz.</p></article>
+      <article><span aria-hidden="true">⇄</span><h3>Przesyłanie kart</h3><p>Przenieś stronę z PC na telefon lub odwrotnie. Film YouTube otworzysz od zapisanej sekundy.</p></article>
     </div>
   </section>
   <section class="account-section wrap" id="account" aria-labelledby="account-title">
     <div class="account-info"><img src="logo.svg" width="50" height="50" alt="">
       <h2 id="account-title">Void Account<span class="accent">.</span></h2>
-      <p>Używaj tego samego loginu i hasła na stronie oraz w przeglądarce Void.</p>
+      <p>Używaj tego samego konta na stronie, komputerze i telefonie. W przeglądarce pozwoli Ci ono przesyłać karty między urządzeniami.</p>
     </div>
     <div class="account-panel">
       <?php if ($error): ?><p role="alert" class="form-error"><?= h($error) ?></p><?php endif ?>
@@ -139,7 +143,7 @@ if ($androidFile) fclose($androidFile['stream']);
           <button type="submit" class="form-button">Wyloguj</button>
         </form>
       <?php elseif ($secure && $accountsReady): ?>
-        <div class="account-switch"><a class="<?= $signup ? '' : 'selected' ?>" href="./#account">Zaloguj się</a><a class="<?= $signup ? 'selected' : '' ?>" href="?mode=register#account">Załóż konto</a></div>
+        <nav class="account-switch" aria-label="Dostęp do konta"><a <?= $signup ? '' : 'aria-current="page"' ?> href="./#account">Zaloguj się</a><a <?= $signup ? 'aria-current="page"' : '' ?> href="?mode=register#account">Załóż konto</a></nav>
         <form method="post" action="./#account">
           <input type="hidden" name="csrf" value="<?= h($csrf ?? '') ?>">
           <input type="hidden" name="action" value="<?= $signup ? 'register' : 'login' ?>">
@@ -154,6 +158,6 @@ if ($androidFile) fclose($androidFile['stream']);
     </div>
   </section>
 </main>
-<footer class="wrap footer"><a class="wordmark" href="./"><img src="logo.svg" width="23" height="23" alt=""> VOID<span class="accent">.</span></a><span>Void Browser</span><a href="#download">Na górę ↑</a></footer>
+<footer class="wrap footer"><a class="wordmark" href="./"><img src="logo.svg" width="25" height="25" alt="">Void Browser</a><a href="#download">Na górę ↑</a></footer>
 </body>
 </html>

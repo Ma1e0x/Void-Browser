@@ -1,5 +1,11 @@
 # Zmiany
 
+## 0.4.1
+
+- Responsywna strona pobierania z osobnymi instalatorami, podglądem przeglądarki i przeprojektowanym panelem Void Account.
+- Nowy ekran startowy, pasek nawigacji i wspólny wygląd menu, kart, konta, skrzynki i aktualizacji na Androidzie.
+- Odświeżone panele ustawień i menu kontekstowe na Windows.
+
 ## 0.4.0
 
 - Pierwsza wersja Void Browser na Androida 9+ z kartami, wyszukiwaniem, Void Account i obsługą odtwarzania pełnoekranowego.

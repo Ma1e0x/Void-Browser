@@ -1,12 +1,15 @@
 package app.voidbrowser.mobile;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -14,6 +17,8 @@ import android.os.Looper;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
@@ -26,6 +31,7 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -39,8 +45,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class MainActivity extends Activity {
-    private static final int BACKGROUND=Color.rgb(8,8,12), SURFACE=Color.rgb(20,19,30),
-        TEXT=Color.rgb(244,244,245), MUTED=Color.rgb(169,162,183), ACCENT=Color.rgb(168,133,255);
+    private static final int BACKGROUND=0xff08080c, SURFACE=0xff12121a, LINE=0xff2a2436,
+        TEXT=0xfff4f4f5, MUTED=0xffa5a2b3, ACCENT=0xffcbb8ff, GLOW=0xff8b5cf6;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Handler timer = new Handler(Looper.getMainLooper());
     private final ArrayList<String> tabs = new ArrayList<>();
@@ -79,16 +85,18 @@ public final class MainActivity extends Activity {
             return WindowInsets.CONSUMED;
         });
         LinearLayout top=row();
-        top.setPadding(dp(9),dp(4),dp(9),dp(4));
+        top.setPadding(dp(12),dp(7),dp(12),dp(7));
         address=field("Szukaj lub wpisz adres",false);
         address.setSingleLine(true);
         address.setImeOptions(EditorInfo.IME_ACTION_GO);
         address.setOnEditorActionListener((v, action, event)->{ addressGo(); return true; });
-        top.addView(address,new LinearLayout.LayoutParams(0,dp(45),1));
-        top.addView(button("→","Otwórz adres",this::addressGo));
+        top.addView(address,new LinearLayout.LayoutParams(0,dp(48),1));
+        LinearLayout.LayoutParams goSize=new LinearLayout.LayoutParams(dp(48),dp(48));
+        goSize.setMarginStart(dp(6));
+        top.addView(button("→","Otwórz adres",this::addressGo),goSize);
         shell.addView(top);
         progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
-        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(ACCENT));
+        progress.setProgressTintList(ColorStateList.valueOf(GLOW));
         shell.addView(progress,new LinearLayout.LayoutParams(-1,dp(2)));
         canvas=new FrameLayout(this);
         web=createWeb();
@@ -97,9 +105,9 @@ public final class MainActivity extends Activity {
         canvas.addView(home,new FrameLayout.LayoutParams(-1,-1));
         shell.addView(canvas,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout bar=row();
-        bar.setPadding(dp(5),dp(3),dp(5),dp(3));
+        bar.setPadding(dp(8),dp(6),dp(8),dp(6));
         bar.addView(button("‹","Wstecz",this::goBack),weight());
-        bar.addView(button("⌂","Nowa karta",()->newTab("")),weight());
+        bar.addView(button("+","Nowa karta",()->newTab("")),weight());
         tabsButton=button("1","Karty",this::showTabs);bar.addView(tabsButton,weight());
         inboxButton=button("Odebrane","Odebrane karty",this::showInbox);bar.addView(inboxButton,new LinearLayout.LayoutParams(0,dp(49),1.7f));
         bar.addView(button("⋯","Menu",this::showMenu),weight());
@@ -183,23 +191,24 @@ public final class MainActivity extends Activity {
         scroll.setFillViewport(true);
         LinearLayout inner=column();
         inner.setGravity(Gravity.CENTER_VERTICAL);
-        inner.setPadding(dp(23),dp(28),dp(23),dp(28));
-        GradientDrawable backdrop=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{Color.rgb(27,17,45),BACKGROUND,BACKGROUND});
+        inner.setPadding(dp(22),dp(26),dp(22),dp(26));
+        GradientDrawable backdrop=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{0xff241536,0xff0f0b18,BACKGROUND});
         inner.setBackground(backdrop);
-        TextView word=label("◉  VOID BROWSER",15,ACCENT);
-        word.setLetterSpacing(.15f);
-        inner.addView(word);
-        TextView title=label("Beyond the\nordinary.",48,TEXT);
-        title.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));
-        title.setPadding(0,dp(18),0,dp(13));
+        ImageView mark=new ImageView(this);
+        mark.setImageResource(R.drawable.void_icon);
+        inner.addView(mark,new LinearLayout.LayoutParams(dp(64),dp(64)));
+        TextView title=heading("Beyond the",42,TEXT);
+        title.setPadding(0,dp(12),0,0);
         inner.addView(title);
-        inner.addView(label("Otwórz kartę lub odbierz ją z komputera.",16,MUTED));
-        LinearLayout quick=row();quick.setPadding(0,dp(18),0,0);
-        quick.addView(button("YouTube","Otwórz YouTube",()->load("https://m.youtube.com/")),weight());
-        quick.addView(button("Void Account","Void Account",this::showAccount),weight());
-        inner.addView(quick);
-        inner.addView(button("Odebrane z komputera","Odebrane z komputera",this::showInbox));
+        inner.addView(heading("ordinary.",42,ACCENT));
+        TextView intro=label("Przeglądaj i przenoś karty między telefonem a komputerem.",15,MUTED);
+        intro.setPadding(0,dp(10),0,dp(21));
+        inner.addView(intro);
+        LinearLayout.LayoutParams inboxSize=new LinearLayout.LayoutParams(-1,-2);
+        inboxSize.bottomMargin=dp(7);
+        inner.addView(actionRow("⇄","Odebrane z PC","Otwórz kartę wysłaną z komputera",this::showInbox),inboxSize);
+        inner.addView(actionRow("↗","YouTube",null,()->load("https://m.youtube.com/")));
         scroll.addView(inner);
         return scroll;
     }
@@ -229,20 +238,29 @@ public final class MainActivity extends Activity {
     }
     private void goBack() { if (home.getVisibility()!=View.VISIBLE&&web.canGoBack()) web.goBack();else load(""); }
     private void showTabs() {
-        String[] names=new String[tabs.size()];
-        for(int i=0;i<names.length;i++) names[i]=tabs.get(i).isEmpty()?"Nowa karta":tabs.get(i);
-        new AlertDialog.Builder(this).setTitle("Karty").setSingleChoiceItems(names,selected,(d,index)->{
-            selected=index;web.stopLoading();web.clearHistory();load(tabs.get(index));d.dismiss();
-        }).setPositiveButton("Nowa", (d,w)->newTab("")).setNegativeButton("Zamknij bieżącą",(d,w)->{
+        Sheet sheet=new Sheet("Karty",null);
+        for(int i=0;i<tabs.size();i++) {
+            int index=i;
+            String url=tabs.get(i);
+            sheet.add(actionRow(i==selected?"●":"○",url.isEmpty()?"Nowa karta":host(url),url.isEmpty()?null:url,()->{
+                selected=index;web.stopLoading();web.clearHistory();load(tabs.get(index));sheet.dialog.dismiss();
+            }));
+        }
+        sheet.footer.addView(button("Zamknij bieżącą","Zamknij bieżącą kartę",()->{
             tabs.remove(selected);if(tabs.isEmpty()) tabs.add("");
-            selected=Math.min(selected,tabs.size()-1);web.stopLoading();web.clearHistory();load(tabs.get(selected));
-        }).show();
+            selected=Math.min(selected,tabs.size()-1);web.stopLoading();web.clearHistory();load(tabs.get(selected));sheet.dialog.dismiss();
+        }),weight());
+        sheet.footer.addView(primary("Nowa karta",()->{newTab("");sheet.dialog.dismiss();}),weight());
+        sheet.show();
     }
 
     private void showMenu() {
-        new AlertDialog.Builder(this).setTitle("Void Browser").setItems(
-            new String[]{"Wyślij kartę na PC","Odebrane z PC","Void Account","Sprawdź aktualizacje"},
-            (dialog,index)->{if(index==0) send();else if(index==1) showInbox();else if(index==2) showAccount();else checkUpdates(true);}).show();
+        Sheet sheet=new Sheet("Menu",null);
+        sheet.action("↗","Wyślij kartę na PC","Zapisz też czas odtwarzania YouTube",this::send);
+        sheet.action("⇄","Odebrane z PC",null,this::showInbox);
+        sheet.action("○","Void Account",null,this::showAccount);
+        sheet.action("↓","Sprawdź aktualizacje",null,()->checkUpdates(true));
+        sheet.show();
     }
 
     private void showAccount() {
@@ -251,35 +269,39 @@ public final class MainActivity extends Activity {
             JSONObject reply=account.request("me",null);
             JSONObject user=reply.optJSONObject("account");
             if(user==null){ui(this::credentials);return;}
-            ui(()->new AlertDialog.Builder(this).setTitle("Void Account").setMessage(user.optString("username"))
-                .setPositiveButton("Zamknij",null).setNegativeButton("Wyloguj",(d,w)->submit(()->{
+            ui(()->{
+                Sheet sheet=new Sheet("Void Account","Zalogowano jako "+user.optString("username"));
+                sheet.action("↪","Wyloguj się",null,()->submit(()->{
                     try{account.request("logout",new JSONObject());}finally{account.clear();ui(()->{inboxButton.setText("Odebrane");toast("Wylogowano.");});}
-                })).show());
+                }));
+                sheet.show();
+            });
         });
     }
 
     private void credentials() {
-        LinearLayout fields=column();fields.setPadding(dp(22),dp(8),dp(22),0);
+        Sheet sheet=new Sheet("Void Account","Użyj tego samego konta co na komputerze.");
         EditText login=field("Login",false), password=field("Hasło",true);
-        fields.addView(login);fields.addView(password);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Void Account")
-            .setMessage("Użyj tego samego konta co w Void Browser na PC.").setView(fields)
-            .setPositiveButton("Zaloguj",null).setNeutralButton("Utwórz konto",null).setNegativeButton("Wróć",null).create();
-        dialog.setOnShowListener(ignored->{
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->authenticate(dialog,login,password,"login"));
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->authenticate(dialog,login,password,"register"));
-        });
-        dialog.show();
+        login.setAutofillHints(View.AUTOFILL_HINT_USERNAME);
+        password.setAutofillHints(View.AUTOFILL_HINT_PASSWORD);
+        sheet.add(login);sheet.add(password);
+        Button enter=primary("Zaloguj się",()->{});
+        Button register=button("Utwórz konto","Utwórz konto",()->{});
+        enter.setOnClickListener(v->authenticate(sheet,login,password,enter,register,"login"));
+        register.setOnClickListener(v->authenticate(sheet,login,password,enter,register,"register"));
+        sheet.footer.addView(register,weight());
+        sheet.footer.addView(enter,weight());
+        sheet.show();
     }
 
-    private void authenticate(AlertDialog dialog,EditText login,EditText password,String action) {
+    private void authenticate(Sheet sheet,EditText login,EditText password,Button enter,Button register,String action) {
         String user=login.getText().toString().trim(), secret=password.getText().toString();
         if (!user.matches("[A-Za-z0-9._-]{3,30}") || secret.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>72 ||
             secret.codePointCount(0,secret.length())<(action.equals("register")?12:1)) {
             toast("Sprawdź login i długość hasła.");return;
         }
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setEnabled(false);
+        enter.setEnabled(false);
+        register.setEnabled(false);
         submit(()->{
             String result;
             try {
@@ -288,10 +310,10 @@ public final class MainActivity extends Activity {
             } catch (Exception error) {result="service_unavailable";}
             String status=result;
             ui(()->{
-                if(status.equals("ok")){ password.setText("");dialog.dismiss();toast("Zalogowano do Void Account.");refreshInboxBadge(); }
+                if(status.equals("ok")){ password.setText("");sheet.dialog.dismiss();toast("Zalogowano do Void Account.");refreshInboxBadge(); }
                 else {
-                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
-                    dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setEnabled(true);
+                    enter.setEnabled(true);
+                    register.setEnabled(true);
                     toast(errorText(status));
                 }
             });
@@ -335,18 +357,21 @@ public final class MainActivity extends Activity {
             JSONObject reply=account.request("tabs-list",null);JSONArray items=reply.optJSONArray("tabs");
             if(items==null){ui(()->{if("not_signed_in".equals(reply.optString("error")))credentials();else toast(errorText(reply.optString("error")));});return;}
             ui(()->{
-                if(items.length()==0){toast("Nie ma kart wysłanych z PC.");return;}
-                String[] names=new String[items.length()];
-                for(int i=0;i<names.length;i++){JSONObject item=items.optJSONObject(i);if(item==null){names[i]="";continue;}
-                    String title=item.optString("title");int seconds=item.optInt("seconds",-1);
-                    names[i]=(title.isEmpty()?item.optString("url"):title)+(seconds>=0?" · "+time(seconds):"");}
-                new AlertDialog.Builder(this).setTitle("Odebrane z PC").setItems(names,(d,i)->{
-                    JSONObject item=items.optJSONObject(i);if(item==null)return;
-                    String url=TabLinks.resume(item.optString("url"),item.optInt("seconds",-1));
-                    if(TabLinks.web(url)==null||tabs.size()>=24)return;
-                    newTab(url);
-                    submit(()->{account.request("tabs-ack",new JSONObject().put("id",item.optString("id")));refreshInboxBadge();});
-                }).setNegativeButton("Zamknij",null).show();
+                Sheet sheet=new Sheet("Odebrane z PC",items.length()==0?"Wyślij kartę z komputera. Pojawi się w tej skrzynce.":null);
+                for(int i=0;i<items.length();i++) {
+                    JSONObject item=items.optJSONObject(i);
+                    if(item==null) continue;
+                    String title=item.optString("title"), source=item.optString("url");
+                    int seconds=item.optInt("seconds",-1);
+                    sheet.action(seconds>=0?"▶":"↗",title.isEmpty()?host(source):title,
+                        host(source)+(seconds>=0?" · "+time(seconds):""),()->{
+                            String url=TabLinks.resume(source,seconds);
+                            if(TabLinks.web(url)==null||tabs.size()>=24){toast("Nie można teraz otworzyć tej karty.");return;}
+                            newTab(url);
+                            submit(()->{account.request("tabs-ack",new JSONObject().put("id",item.optString("id")));refreshInboxBadge();});
+                        });
+                }
+                sheet.show();
             });
         });
     }
@@ -366,20 +391,108 @@ public final class MainActivity extends Activity {
         case "invalid_tab":return "Tego adresu nie można wysłać.";
         default:return "Operacja nie powiodła się.";}
     }
+    void confirm(String title,String message,String action,Runnable callback) {
+        Sheet sheet=new Sheet(title,message);
+        sheet.footer.addView(button("Później","Później",sheet.dialog::dismiss),weight());
+        sheet.footer.addView(primary(action,()->{sheet.dialog.dismiss();callback.run();}),weight());
+        sheet.show();
+    }
+    private String host(String url) {
+        URI parsed=TabLinks.web(url);
+        return parsed==null?url:parsed.getHost();
+    }
+    private final class Sheet {
+        private final Dialog dialog=new Dialog(MainActivity.this);
+        private final LinearLayout content=column(), footer=row(), panel=column();
+
+        Sheet(String title,String subtitle) {
+            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            FrameLayout frame=new FrameLayout(MainActivity.this);
+            frame.setPadding(dp(9),dp(10),dp(9),dp(8));
+            Window window=dialog.getWindow();
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            window.setDimAmount(.64f);
+            window.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE|WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+            panel.setPadding(dp(15),dp(12),dp(15),dp(13));
+            panel.setBackground(fill(0xff16131e,23,LINE));
+            panel.setFocusableInTouchMode(true);
+            frame.addView(panel,new FrameLayout.LayoutParams(-1,-2));
+            LinearLayout header=row();
+            TextView heading=heading(title,24,TEXT);
+            heading.setAccessibilityHeading(true);
+            header.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
+            header.addView(button("×","Zamknij",dialog::dismiss),new LinearLayout.LayoutParams(dp(46),dp(46)));
+            panel.addView(header);
+            if(subtitle!=null) {
+                TextView caption=label(subtitle,14,MUTED);
+                caption.setPadding(0,dp(5),0,dp(12));
+                panel.addView(caption);
+            }
+            ScrollView scroll=new ScrollView(MainActivity.this) {
+                @Override protected void onMeasure(int width,int height) {
+                    int limit=Math.round(getResources().getDisplayMetrics().heightPixels*.49f);
+                    int cap=MeasureSpec.getMode(height)==MeasureSpec.UNSPECIFIED?limit:Math.min(limit,MeasureSpec.getSize(height));
+                    super.onMeasure(width,MeasureSpec.makeMeasureSpec(cap,MeasureSpec.AT_MOST));
+                }
+            };
+            content.setPadding(0,dp(5),0,0);
+            scroll.setVerticalScrollBarEnabled(false);
+            scroll.addView(content);
+            panel.addView(scroll,new LinearLayout.LayoutParams(-1,-2,1));
+            panel.addView(footer);
+            dialog.setContentView(frame);
+        }
+
+        void add(View view) {
+            LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);
+            params.bottomMargin=dp(6);
+            content.addView(view,params);
+        }
+
+        void action(String icon,String title,String subtitle,Runnable action) {
+            add(actionRow(icon,title,subtitle,()->{dialog.dismiss();action.run();}));
+        }
+
+        void show() {
+            dialog.show();
+            dialog.getWindow().setLayout(Math.min(getResources().getDisplayMetrics().widthPixels,dp(540)),-2);
+            panel.requestFocus();
+        }
+    }
+
     void toast(String message){Toast.makeText(this,message,Toast.LENGTH_SHORT).show();}
     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private LinearLayout row(){LinearLayout view=new LinearLayout(this);view.setGravity(Gravity.CENTER_VERTICAL);return view;}
     private LinearLayout column(){LinearLayout view=new LinearLayout(this);view.setOrientation(LinearLayout.VERTICAL);return view;}
-    private LinearLayout.LayoutParams weight(){return new LinearLayout.LayoutParams(0,dp(49),1);}
+    private LinearLayout.LayoutParams weight(){LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(0,dp(49),1);size.setMarginStart(dp(2));size.setMarginEnd(dp(2));return size;}
     private TextView label(String body,int size,int color){TextView v=new TextView(this);v.setText(body);v.setTextSize(size);v.setTextColor(color);return v;}
-    private GradientDrawable fill(int color,int radius){GradientDrawable value=new GradientDrawable();value.setColor(color);value.setCornerRadius(dp(radius));return value;}
+    private TextView heading(String text,int size,int color){TextView view=label(text,size,color);view.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));return view;}
+    private GradientDrawable fill(int color,int radius,int border){GradientDrawable value=new GradientDrawable();value.setColor(color);value.setCornerRadius(dp(radius));value.setStroke(dp(1),border);return value;}
+    private RippleDrawable tap(int color,int radius,int border){return new RippleDrawable(ColorStateList.valueOf(0x488b5cf6),fill(color,radius,border),null);}
+    private View actionRow(String icon,String title,String subtitle,Runnable action) {
+        LinearLayout row=row();
+        row.setMinimumHeight(dp(54));row.setPadding(dp(9),dp(6),dp(10),dp(6));
+        row.setBackground(tap(SURFACE,12,LINE));row.setFocusable(true);
+        row.setContentDescription(subtitle==null?title:title+", "+subtitle);
+        row.setOnClickListener(v->action.run());
+        TextView glyph=heading(icon,19,ACCENT);glyph.setGravity(Gravity.CENTER);glyph.setBackground(fill(0xff231936,8,LINE));
+        row.addView(glyph,new LinearLayout.LayoutParams(dp(37),dp(37)));
+        LinearLayout texts=column();texts.setPadding(dp(10),0,dp(6),0);
+        TextView name=heading(title,15,TEXT);name.setMaxLines(2);name.setEllipsize(android.text.TextUtils.TruncateAt.END);texts.addView(name);
+        if(subtitle!=null){TextView detail=label(subtitle,12,MUTED);detail.setMaxLines(1);detail.setEllipsize(android.text.TextUtils.TruncateAt.END);texts.addView(detail);}
+        row.addView(texts,new LinearLayout.LayoutParams(0,-2,1));
+        row.addView(label("›",20,ACCENT));
+        return row;
+    }
     private Button button(String text,String label,Runnable action){
         Button btn=new Button(this);btn.setText(text);btn.setTextSize(text.length()<3?21:13);btn.setAllCaps(false);btn.setTextColor(ACCENT);
-        btn.setContentDescription(label);btn.setMinWidth(0);btn.setPadding(dp(7),0,dp(7),0);btn.setBackground(fill(SURFACE,11));btn.setOnClickListener(v->action.run());return btn;
+        btn.setContentDescription(label);btn.setMinWidth(0);btn.setPadding(dp(5),0,dp(5),0);btn.setBackground(tap(SURFACE,11,LINE));btn.setOnClickListener(v->action.run());return btn;
     }
+    private Button primary(String text,Runnable action){Button button=button(text,text,action);button.setBackground(tap(ACCENT,11,ACCENT));button.setTextColor(BACKGROUND);return button;}
     private EditText field(String hint,boolean secret){
         EditText input=new EditText(this);input.setHint(hint);input.setTextSize(15);input.setTextColor(TEXT);input.setHintTextColor(MUTED);
-        input.setPadding(dp(11),dp(8),dp(11),dp(8));input.setBackground(fill(SURFACE,10));
+        input.setMinimumHeight(dp(48));input.setPadding(dp(13),dp(8),dp(13),dp(8));input.setBackground(fill(SURFACE,12,LINE));
         input.setInputType(InputType.TYPE_CLASS_TEXT|(secret?InputType.TYPE_TEXT_VARIATION_PASSWORD:InputType.TYPE_TEXT_VARIATION_URI));return input;
     }
 }

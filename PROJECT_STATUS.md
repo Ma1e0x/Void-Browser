@@ -1,18 +1,24 @@
 # Stan projektu
 
-**Void Browser 0.4.0** · Windows x64 i Android 9+ · Electron 45.7.0 na Windows
+**Void Browser 0.4.1** · Windows x64 i Android 9+ · Electron 45.7.0 na Windows
 
 ## Artefakty
 
 - [Publiczna strona pobierania](https://bened.pl/Void-Browser/)
-- [Instalator NSIS 0.4.0](dist/0.4.0/VoidBrowser-Setup.exe)
-- [Aplikacja 0.4.0 w katalogu win-unpacked](dist/0.4.0/win-unpacked/VoidBrowser.exe)
-- [Podpisany APK 0.4.0](dist/0.4.0/VoidBrowser-Android.apk)
+- [Instalator NSIS 0.4.1](dist/0.4.1/VoidBrowser-Setup.exe)
+- [Aplikacja 0.4.1 w katalogu win-unpacked](dist/0.4.1/win-unpacked/VoidBrowser.exe)
+- [Podpisany APK 0.4.1](dist/0.4.1/VoidBrowser-Android.apk)
 - [Instrukcja publikowania](website/DEPLOY.md)
 - [Logo SVG](dist/branding/logo.svg), [logo PNG](dist/branding/logo.png) oraz [ikona ICO](dist/branding/icon.ico)
 - [Instrukcja budowania i konfiguracja kanału aktualizacji](BUILD.md)
 
 Instalator i aplikacja nie mają podpisu Authenticode. Kanał przyjmuje wyłącznie manifesty zweryfikowane przypiętym kluczem Ed25519. Aplikacja sprawdza pełny skrót instalatora przed uruchomieniem aktualizacji.
+
+## Wersja 0.4.1
+
+- Odświeżono stronę pobierania i panel konta, ekran startowy, menu i formularze na Androidzie oraz wspólny wygląd paneli i menu kontekstowego Windows.
+- Układ strony sprawdzono w Chromium przy szerokościach 320, 390, 768 i 1440 px, łącznie z rejestracją i widocznością dwóch odnośników pobierania. Test PHP potwierdził dotychczasowe działanie logowania, przesyłania kart i pobierania.
+- Przeszło 7 testów jednostkowych i 15 scenariuszy wersji spakowanej na Windows. Zweryfikowano APK 0.4.1 i zgodność jego certyfikatu z 0.4.0. Test interfejsu na urządzeniu Android pozostaje do wykonania. [Raport Windows](dist/0.4.1/smoke-packaged.json)
 
 ## Wersja 0.4.0
 

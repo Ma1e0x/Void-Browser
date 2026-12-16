@@ -1,6 +1,5 @@
 package app.voidbrowser.mobile;
 
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -38,9 +37,8 @@ final class Updates {
                 prefs.edit().putLong("checked",now).putLong("installed",installed()).apply();
                 activity.runOnUiThread(()->{
                     if(activity.isDestroyed()||activity.isFinishing())return;
-                    if(pending)new AlertDialog.Builder(activity).setTitle("Void Browser "+version)
-                        .setMessage("Pobrano i sprawdzono aktualizację. Android poprosi o potwierdzenie instalacji.")
-                        .setPositiveButton("Zainstaluj",(dialog,which)->install()).setNegativeButton("Później",null).show();
+                    if(pending)activity.confirm("Void Browser "+version,
+                        "Pobrano i sprawdzono aktualizację. Android poprosi o potwierdzenie instalacji.","Zainstaluj",this::install);
                     else if(manual)activity.toast("Masz najnowszą wersję.");
                 });
             }catch(Exception error){if(manual)activity.runOnUiThread(()->activity.toast("Nie udało się potwierdzić aktualizacji."));}
@@ -99,12 +97,12 @@ final class Updates {
     }
     private void install(){
         if(!activity.getPackageManager().canRequestPackageInstalls()){
-            new AlertDialog.Builder(activity).setTitle("Zezwól na aktualizacje Void")
-                .setMessage("Zezwól aplikacji Void Browser na instalowanie własnych aktualizacji i ponownie wybierz Sprawdź aktualizacje.")
-                .setPositiveButton("Ustawienia systemu",(d,w)->{
+            activity.confirm("Zezwól na aktualizacje Void",
+                "Zezwól aplikacji Void Browser na instalowanie własnych aktualizacji i ponownie wybierz Sprawdź aktualizacje.",
+                "Ustawienia systemu",()->{
                     try{activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+activity.getPackageName())));}
                     catch(android.content.ActivityNotFoundException e){activity.toast("Otwórz ustawienia instalowania aplikacji w Androidzie.");}
-                }).setNegativeButton("Anuluj",null).show();return;
+                });return;
         }
         Intent intent=new Intent(Intent.ACTION_VIEW).setDataAndType(UpdateProvider.APK,"application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);

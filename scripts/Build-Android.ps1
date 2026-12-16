@@ -62,10 +62,12 @@ try {
     $unsigned=Join-Path $work 'unsigned.apk'
     $aligned=Join-Path $work 'aligned.apk'
     $finished=Join-Path $work 'signed.apk'
+    $generated=Join-Path $work 'generated'
+    New-Item -ItemType Directory -Path $generated | Out-Null
     Run-Tool (Join-Path $tools 'aapt2.exe') @('compile','--dir',(Join-Path $source 'res'),'-o',$resources)
     Run-Tool (Join-Path $tools 'aapt2.exe') @('link','-o',$unsigned,'-I',$platformJar,'--manifest',
-        (Join-Path $source 'AndroidManifest.xml'),'--version-code',"$code",'--version-name',$version,$resources)
-    $java = @(Get-ChildItem -LiteralPath (Join-Path $source 'src') -Recurse -File -Filter '*.java' | ForEach-Object {$_.FullName})
+        (Join-Path $source 'AndroidManifest.xml'),'--version-code',"$code",'--version-name',$version,'--java',$generated,$resources)
+    $java = @(Get-ChildItem -LiteralPath (Join-Path $source 'src'),$generated -Recurse -File -Filter '*.java' | ForEach-Object {$_.FullName})
     Run-Tool (Join-Path $Jdk 'bin\javac.exe') (@('-encoding','UTF-8','--release','8','-Xlint:-options',
         '-classpath',$platformJar,'-d',(Join-Path $work 'classes')) + $java)
     $classes = @(Get-ChildItem -LiteralPath (Join-Path $work 'classes') -Recurse -File -Filter '*.class' | ForEach-Object {$_.FullName})
