@@ -20,7 +20,7 @@ Instalator i aplikacja nie mają podpisu Authenticode. Kanał przyjmuje wyłącz
 - Podpis APK sprawdzono przy budowaniu. Do testu interfejsu i instalacji aktualizacji na telefonie potrzebne jest urządzenie lub emulator z Androidem.
 - Android sprawdza wydanie na bened.pl i weryfikuje sumę pliku oraz certyfikat podpisujący. Użytkownik potwierdza instalację w Androidzie.
 - Przeszło 7 testów jednostkowych i 15 scenariuszy spakowanego EXE. Test PHP sprawdził wymianę kart w obu kierunkach, sekundę YouTube, rozdzielenie kont, potwierdzanie odbioru oraz osobne manifesty i pobieranie EXE i APK. [Raport Windows](dist/0.4.0/smoke-packaged.json)
-- Tag `v0.4.0` zweryfikowano na GitHubie. Publiczna strona nadal udostępnia 0.3.0. Dostęp do udziału ZimaOS blokuje wymaganie podpisywania SMB w Windows. Przygotowano [pakiet wdrożeniowy](dist/0.4.0/VoidBrowser-ZimaOS-0.4.0.zip) z plikami strony i dwoma podpisanymi wydaniami. Synchronizacja publiczna będzie dostępna po wdrożeniu nowego API na serwerze.
+- Wersję 0.4.0 dla Windows i Androida oraz API przekazywania kart opublikowano na [bened.pl](https://bened.pl/Void-Browser/). Oba pobrane instalatory mają taki sam SHA-256 jak zweryfikowane artefakty lokalne. Strona wyświetla oba linki, a publiczne API wymaga zalogowania do skrzynki kart i obsługuje logowanie na obu platformach. Test przesyłania kart z zalogowanymi kontami wykonano lokalnie. [Tag v0.4.0](https://github.com/Ma1e0x/Void-Browser/tree/v0.4.0)
 
 ## Weryfikacja 0.3.0
 
